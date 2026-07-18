@@ -1,1 +1,419 @@
-/* You can add global styles to this file, and also import other style files */
+/* ============================================================================
+   Cofre — sistema de design "Declassified" (ver DESIGN.md)
+   Fonte única de tokens. Todos os componentes consomem estas variáveis.
+   ========================================================================== */
+
+/* Fontes self-hosted (sem CDN — funciona offline/Docker). */
+@import '@fontsource-variable/archivo/wght.css';
+@import '@fontsource-variable/public-sans/wght.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+
+:root {
+  /* -------- Paleta -------- */
+  --photostat: #dde1e4;
+  --vellum: #f0f2f3;
+  --ink: #13171d;
+  --silver-halide: #4c555e;
+  --hectograph: #5b21b6;
+  --hectograph-wash: #ece6f7;
+  --hectograph-scan: #7c3aed;
+  --danger: #b42318;
+  --danger-wash: #fbeae8;
+
+  --rule: rgba(76, 85, 94, 0.22);
+  --rule-strong: rgba(76, 85, 94, 0.4);
+  --grid-line: rgba(76, 85, 94, 0.055);
+
+  /* -------- Tipografia -------- */
+  --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-body: 'Public Sans Variable', 'Public Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+
+  --fs-hero: 48px;
+  --fs-h1: 33px;
+  --fs-h2: 27px;
+  --fs-h3: 22px;
+  --fs-title: 19px;
+  --fs-body: 16px;
+  --fs-sm: 14px;
+  --fs-eyebrow: 11px;
+  --fs-mono: 14px;
+
+  /* -------- Espaçamento (grid 4px) -------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 40px;
+  --sp-8: 64px;
+
+  /* -------- Forma -------- */
+  --r-mark: 3px;
+  --r-input: 6px;
+  --r-card: 10px;
+  --r-pill: 999px;
+
+  /* Elevação: sombra DURA de registro deslocado (fotocópia empilhada). */
+  --shadow-photostat: 2px 2px 0 rgba(19, 23, 29, 0.08);
+  --shadow-lift: 3px 3px 0 rgba(19, 23, 29, 0.1);
+
+  --rail-w: 250px;
+  --content-max: 720px;
+}
+
+/* ------------------------------------------------------------------ Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--photostat);
+  /* papel milimetrado tênue — só aparece nas margens; os cards são opacos */
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+}
+
+/* -------------------------------------------------------------- Tipografia */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--ink);
+}
+h1 {
+  font-size: var(--fs-h1);
+}
+h2 {
+  font-size: var(--fs-h2);
+}
+h3 {
+  font-size: var(--fs-h3);
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--hectograph);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+a:hover {
+  border-bottom-color: currentColor;
+}
+
+/* Eyebrow / leitura de instrumento (mono uppercase) */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--silver-halide);
+  margin: 0;
+}
+
+/* Qualquer dado sensível é mono, tabular, sem ligaduras */
+.mono,
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+.text-muted {
+  color: var(--silver-halide);
+}
+.text-danger {
+  color: var(--danger);
+}
+
+/* ----------------------------------------------------------------- Foco */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--hectograph);
+  outline-offset: 2px;
+  border-radius: var(--r-mark);
+}
+
+/* --------------------------------------------------------------- Superfícies */
+.panel {
+  background: var(--vellum);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-photostat);
+}
+/* Marcas de registro nos cantos (detalhamento de laboratório) */
+.registration {
+  position: relative;
+}
+.registration::before,
+.registration::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--rule-strong);
+  pointer-events: none;
+}
+.registration::before {
+  top: -1px;
+  left: -1px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.registration::after {
+  bottom: -1px;
+  right: -1px;
+  border-left: 0;
+  border-top: 0;
+}
+
+/* -------------------------------------------------------------- Botões */
+.btn {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  padding: 12px 18px;
+  border-radius: var(--r-input);
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  transition:
+    transform 0.08s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--hectograph);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #4a1a99;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.btn-danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-wash);
+}
+.btn-block {
+  width: 100%;
+}
+
+/* -------------------------------------------------------------- Campos */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.field > label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+.input {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  color: var(--ink);
+  background: var(--vellum);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-input);
+  padding: 11px 14px;
+  width: 100%;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.input::placeholder {
+  color: var(--silver-halide);
+  opacity: 0.7;
+}
+.input:hover {
+  border-color: var(--ink);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--hectograph);
+  box-shadow: 0 0 0 3px var(--hectograph-wash);
+}
+.input.is-invalid {
+  border-color: var(--danger);
+}
+.input.is-invalid:focus {
+  box-shadow: 0 0 0 3px var(--danger-wash);
+}
+.field-hint {
+  font-size: var(--fs-sm);
+  color: var(--silver-halide);
+}
+.field-error {
+  font-size: var(--fs-sm);
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* Campo mono (para dados cifrados/hex) */
+.input-mono {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+
+/* -------------------------------------------------------- Chips / carimbos / LEDs */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--hectograph);
+  background: var(--hectograph-wash);
+  border: 1px solid var(--hectograph);
+  border-radius: var(--r-pill);
+  padding: 4px 10px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--silver-halide);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-mark);
+  padding: 3px 8px;
+}
+
+/* LED de status (nunca emoji de cadeado) */
+.led {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--silver-halide);
+}
+.led::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--silver-halide);
+  box-shadow: 0 0 0 3px rgba(76, 85, 94, 0.15);
+}
+.led.is-open {
+  color: var(--hectograph);
+}
+.led.is-open::before {
+  background: var(--hectograph);
+  box-shadow: 0 0 0 3px var(--hectograph-wash);
+}
+
+/* -------------------------------------------------------------- Utilidades */
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+.gap-2 {
+  gap: var(--sp-2);
+}
+.gap-3 {
+  gap: var(--sp-3);
+}
+.gap-4 {
+  gap: var(--sp-4);
+}
+.gap-5 {
+  gap: var(--sp-5);
+}
+.gap-6 {
+  gap: var(--sp-6);
+}
+.row {
+  display: flex;
+  align-items: center;
+}
+.spread {
+  justify-content: space-between;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Respeito global a prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
