@@ -1,0 +1,50 @@
+# Cofre — prévia zero-knowledge. Sobe os três serviços da fatia vertical.
+#   db       PostgreSQL (schema aplicado no primeiro boot via initdb)
+#   backend  Flask "burro" (valida auth_hash, emite JWT, guarda blobs cifrados)
+#   frontend nginx servindo o Angular build + proxy /api -> backend
+#
+# Subir tudo:   docker compose up --build
+# Acessar:      http://localhost:8080
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cofre
+      POSTGRES_PASSWORD: cofre
+      POSTGRES_DB: cofre
+    volumes:
+      # schema.sql roda só na primeira criação do volume (initdb).
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cofre -d cofre"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    ports:
+      # Exposto de propósito: permite abrir um psql e ver os bytea crus ao vivo
+      # durante a demo da Etapa 6 ("o que o servidor vê").
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://cofre:cofre@db:5432/cofre
+      JWT_SECRET: ${JWT_SECRET:-dev-insecure-change-me}
+      CORS_ORIGINS: http://localhost:8080,http://localhost:4200
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
