@@ -39,22 +39,32 @@ registrado como futuro e **não** é implementado aqui.
 ### Etapa 4 — Cadastro + login zero-knowledge (com UI real)
 - [x] Cadastro no cliente: deriva chaves, gera+protege a symmetric key, envia só o payload zero-knowledge
 - [x] Login: prelogin → rederiva → auth hash → JWT → destrava symmetric key local
-- [x] Prova (teste/log) de que o payload de rede não contém plaintext nem master key
-- [x] UI: telas intencionais, medidor zxcvbn, estado honesto de "derivando chave", erros com direção
-- **Gate:** cadastro+login funcionam ponta-a-ponta. Commit: `etapa 4`.
+- [x] Prova (teste) de que o payload de rede não contém plaintext nem master key (spec da Etapa 3)
+- [x] UI: telas intencionais (dossiê de duas colunas), medidor zxcvbn, estado honesto de "derivando chave", erros com direção
+- [x] Shell autenticado (trilho-instrumento + LED de sessão + logout) e guard
+- **Gate:** `ng build` compila; 13 specs de cripto passam. Verificação ponta-a-ponta
+  ao vivo (HTTP+Postgres) fica **pendente** — Docker Desktop não sobe nesta máquina
+  (ver nota no fim). Commit: `etapa 4`.
 
 ### Etapa 5 — Cofre + item (com elemento-assinatura)
-- [x] Backend: criar/listar item; blob cifrado no cliente
-- [x] Tela do cofre com hierarquia clara
-- [x] ELEMENTO-ASSINATURA: item aparece como blob cifrado real e transiciona cifrado→decifrado ao destravar
-- [x] Estado "copiado" bem-feito; estado vazio como convite; form de novo item com validação inline
+- [ ] Backend: criar/listar item; blob cifrado no cliente (endpoints prontos desde a Etapa 0)
+- [ ] Tela do cofre com hierarquia clara
+- [ ] ELEMENTO-ASSINATURA: item aparece como blob cifrado real e transiciona cifrado→decifrado ao destravar
+- [ ] Estado "copiado" bem-feito; estado vazio como convite; form de novo item com validação inline
 - **Gate:** ida-e-volta de item funciona. Commit: `etapa 5`.
 
 ### Etapa 6 — A PROVA visual
-- [x] Endpoint de auditoria retorna o `encrypted_blob` cru (visão do servidor)
-- [x] Painel lado-a-lado: à esquerda a visão do servidor/banco; à direita o item decifrado no cliente
-- [x] README documenta como reproduzir o contraste ao vivo
+- [ ] Endpoint de auditoria retorna o `encrypted_blob` cru (endpoint pronto desde a Etapa 0)
+- [ ] Painel lado-a-lado: à esquerda a visão do servidor/banco; à direita o item decifrado no cliente
+- [ ] README documenta como reproduzir o contraste ao vivo
 - **Gate:** painel renderiza com dados reais. Commit: `etapa 6`.
+
+### Pendência de ambiente — verificação ao vivo via Docker
+Docker Desktop não inicia o engine nesta máquina ("Docker Desktop is unable to
+start"). O projeto **está** docker-deployável (Dockerfiles + docker-compose +
+nginx prontos), mas o `docker compose up` ao vivo e o teste ponta-a-ponta
+HTTP+Postgres ficam para quando o Docker voltar. Enquanto isso, a verificação é
+por `ng build`, `ng test` (Chrome) e `pytest` (backend sem banco).
 
 ## Fora de escopo desta prévia — registrado como FUTURO (não implementado)
 Registro honesto de tudo que uma versão completa exigiria e que **não** está nesta prévia:
