@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CryptoService } from '../../core/crypto.service';
 import { ServerView, VaultItemPlain } from '../../core/models';
 import { ApiService } from '../../core/api.service';
@@ -14,7 +15,7 @@ import { RevealText } from '../../shared/reveal-text';
 @Component({
   selector: 'app-proof',
   standalone: true,
-  imports: [RevealText],
+  imports: [RevealText, RouterLink],
   template: `
     <section class="page">
       <header class="page__head">
@@ -106,7 +107,7 @@ import { RevealText } from '../../shared/reveal-text';
 
         @if (sv.vault_items.length === 0) {
           <p class="text-muted">
-            Nenhum item ainda. Adicione um no <a href="/cofre">cofre</a> e volte aqui.
+            Nenhum item ainda. Adicione um no <a routerLink="/cofre">cofre</a> e volte aqui.
           </p>
         }
 
