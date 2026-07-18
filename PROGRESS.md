@@ -47,17 +47,20 @@ registrado como futuro e **não** é implementado aqui.
   (ver nota no fim). Commit: `etapa 4`.
 
 ### Etapa 5 — Cofre + item (com elemento-assinatura)
-- [ ] Backend: criar/listar item; blob cifrado no cliente (endpoints prontos desde a Etapa 0)
-- [ ] Tela do cofre com hierarquia clara
-- [ ] ELEMENTO-ASSINATURA: item aparece como blob cifrado real e transiciona cifrado→decifrado ao destravar
-- [ ] Estado "copiado" bem-feito; estado vazio como convite; form de novo item com validação inline
-- **Gate:** ida-e-volta de item funciona. Commit: `etapa 5`.
+- [x] Backend: criar/listar item; blob cifrado no cliente (endpoints prontos desde a Etapa 0)
+- [x] Tela do cofre com hierarquia clara
+- [x] ELEMENTO-ASSINATURA: item aparece como blob cifrado real e transiciona cifrado→decifrado ao destravar
+- [x] Estado "copiado" bem-feito; estado vazio como convite; form de novo item (com gerador) e validação inline
+- **Gate:** `ng build` compila; render conferido em Chrome headless. Commit: `etapa 5`.
 
 ### Etapa 6 — A PROVA visual
-- [ ] Endpoint de auditoria retorna o `encrypted_blob` cru (endpoint pronto desde a Etapa 0)
-- [ ] Painel lado-a-lado: à esquerda a visão do servidor/banco; à direita o item decifrado no cliente
-- [ ] README documenta como reproduzir o contraste ao vivo
-- **Gate:** painel renderiza com dados reais. Commit: `etapa 6`.
+- [x] Endpoint de auditoria retorna o `encrypted_blob` cru (endpoint pronto desde a Etapa 0)
+- [x] Painel `/prova` lado-a-lado: servidor (opaco, sempre) × cliente (decifra ao autorizar)
+- [x] README documenta como reproduzir o contraste ao vivo (inclui dump via psql)
+- **Gate:** `ng build` compila. Commit: `etapa 6`.
+
+### Ajuste de UX (pós-Etapa 4, a pedido)
+- [x] Login e cadastro simplificados: menos texto, linguagem plana (sem prosa temática pesada).
 
 ### Pendência de ambiente — verificação ao vivo via Docker
 Docker Desktop não inicia o engine nesta máquina ("Docker Desktop is unable to

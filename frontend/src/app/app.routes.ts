@@ -25,7 +25,10 @@ export const routes: Routes = [
         path: 'cofre',
         loadComponent: () => import('./features/vault/vault').then((m) => m.Vault),
       },
-      // 'prova' entra na Etapa 6
+      {
+        path: 'prova',
+        loadComponent: () => import('./features/proof/proof').then((m) => m.Proof),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'cofre' },
     ],
   },

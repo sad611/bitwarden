@@ -97,8 +97,29 @@ npm test                 # testes unitários (inclui ida-e-volta da cripto)
 
 ## Como demonstrar a prévia em 5 minutos
 
-> O roteiro detalhado da demo ao vivo é finalizado na Etapa 6 (ver seção
-> "Roteiro de demonstração" mais abaixo, adicionada ao concluir o painel de prova).
+1. **Suba tudo.** `docker compose up --build` e abra http://localhost:8080.
+2. **Crie uma conta** (`/criar-conta`). Digite uma senha mestra e veja o medidor de
+   força; ao enviar, aparece o estado honesto de "derivando chave" (Argon2id no
+   navegador). As chaves são derivadas e a symmetric key é gerada e protegida —
+   tudo no cliente.
+3. **Adicione um item** no cofre (título + senha, ou clique em *gerar*). Ele já sobe
+   cifrado. Na lista, o item aparece como **blob cifrado**; clique em **Desclassificar**
+   para vê-lo revelar coluna a coluna (o momento cifrado→decifrado).
+4. **Mostre a prova** em `/prova`: à esquerda o que o servidor/banco vê (blobs,
+   `auth_hash`, `protected_symmetric_key`); à direita o mesmo item. Clique em
+   **Desclassificar no cliente** — só a coluna do cliente revela; a do servidor
+   continua opaca, porque lá o plaintext nunca existiu.
+5. **Contraste ao vivo no banco** (opcional, o argumento mais forte). Com um leitor
+   direto do Postgres, veja que não há plaintext:
+   ```bash
+   docker compose exec db psql -U cofre -d cofre \
+     -c "SELECT id, tipo, encrypted_blob FROM vault_items;"
+   docker compose exec db psql -U cofre -d cofre \
+     -c "SELECT email, auth_hash, protected_symmetric_key FROM usuarios;"
+   ```
+   `encrypted_blob` sai como `bytea` ilegível; `auth_hash` é um Argon2id one-way;
+   `protected_symmetric_key` é inútil sem a master password. É exatamente a coluna
+   da esquerda de `/prova`, agora direto do banco.
 
 ## Estrutura
 
