@@ -14,8 +14,7 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     <app-auth-scaffold>
       <form class="panel registration sheet" (submit)="submit($event)" novalidate>
         <header class="sheet__head">
-          <p class="eyebrow">Acesso · desclassificar cofre</p>
-          <h2>Destravar seu cofre</h2>
+          <h2>Entrar</h2>
         </header>
 
         <div class="field">
@@ -64,11 +63,11 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
         }
 
         <button class="btn btn-primary btn-block" type="submit" [disabled]="deriving()">
-          {{ deriving() ? 'Derivando e destravando…' : 'Destravar cofre' }}
+          {{ deriving() ? 'Entrando…' : 'Entrar' }}
         </button>
 
         <p class="sheet__alt text-muted">
-          Ainda não tem cofre? <a routerLink="/criar-conta">Criar conta</a>
+          Ainda não tem conta? <a routerLink="/criar-conta">Criar conta</a>
         </p>
       </form>
     </app-auth-scaffold>

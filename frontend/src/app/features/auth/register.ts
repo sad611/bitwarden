@@ -15,8 +15,7 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     <app-auth-scaffold>
       <form class="panel registration sheet" (submit)="submit($event)" novalidate>
         <header class="sheet__head">
-          <p class="eyebrow">Abertura de dossiê · nova conta</p>
-          <h2>Criar seu cofre</h2>
+          <h2>Criar conta</h2>
         </header>
 
         <div class="field">
@@ -60,8 +59,8 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
             <span class="field-error">Senha mestra fraca demais para continuar.</span>
           }
           <span class="field-hint">
-            Não há recuperação: se esquecer a senha mestra, o cofre é irrecuperável
-            — nem nós conseguimos abri-lo. É o preço do zero-knowledge.
+            Se esquecer a senha mestra, não há como recuperar o cofre — nem nós
+            conseguimos abri-lo.
           </span>
         </div>
 
@@ -91,11 +90,11 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
         }
 
         <button class="btn btn-primary btn-block" type="submit" [disabled]="deriving()">
-          {{ deriving() ? 'Derivando e cifrando…' : 'Criar conta e cofre' }}
+          {{ deriving() ? 'Criando…' : 'Criar conta' }}
         </button>
 
         <p class="sheet__alt text-muted">
-          Já tem uma conta? <a routerLink="/entrar">Destravar cofre</a>
+          Já tem uma conta? <a routerLink="/entrar">Entrar</a>
         </p>
       </form>
     </app-auth-scaffold>

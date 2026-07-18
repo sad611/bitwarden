@@ -12,10 +12,9 @@ import { Component } from '@angular/core';
     <div class="dn" role="status" aria-live="polite">
       <div class="dn__bar"><span class="dn__fill"></span></div>
       <div class="dn__text">
-        <p class="eyebrow">Derivando sua chave mestra</p>
+        <p class="eyebrow">Derivando sua chave</p>
         <p class="dn__why">
-          Argon2id, 64&nbsp;MiB de memória. É lento de propósito — encarece a
-          força-bruta contra a sua senha. Espere um instante.
+          Argon2id no seu navegador. Leva um instante — é lento de propósito.
         </p>
       </div>
     </div>

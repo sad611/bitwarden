@@ -17,25 +17,14 @@ import { Component } from '@angular/core';
         </div>
 
         <div class="auth__pitch">
-          <p class="eyebrow">Gerenciador zero-knowledge</p>
-          <h1 class="auth__title">Seu cofre se abre só aqui.</h1>
+          <h1 class="auth__title">Gerenciador de senhas zero-knowledge</h1>
           <p class="auth__lede">
-            A sua senha mestra nunca sai deste dispositivo. Tudo é cifrado no
-            navegador antes de subir — o servidor guarda só a cópia redigida.
+            Suas senhas são cifradas no seu navegador. O servidor nunca vê a senha
+            mestra nem os dados em claro.
           </p>
         </div>
 
-        <figure class="auth__schema" aria-hidden="true">
-          <figcaption class="eyebrow">Derivação · neste dispositivo</figcaption>
-          <pre class="mono auth__pre">senha mestra   <span class="rdct">████████</span>  · nunca sai daqui
-   │ Argon2id · 64 MiB
-   ▼
-master key     <span class="rdct">████████</span>
-   ├─ HKDF → stretch key → embrulha a symmetric key
-   └─ HKDF → auth hash ───────────────► servidor</pre>
-        </figure>
-
-        <p class="auth__foot eyebrow">Cripto no cliente · Web Crypto + Argon2id</p>
+        <p class="auth__foot eyebrow">Cripto no cliente</p>
       </aside>
 
       <main class="auth__form">
@@ -91,9 +80,6 @@ master key     <span class="rdct">████████</span>
       .auth__pitch {
         z-index: 1;
       }
-      .auth__pitch .eyebrow {
-        color: #b9a9df;
-      }
       .auth__title {
         font-size: clamp(28px, 3.4vw, var(--fs-hero));
         color: var(--photostat);
@@ -104,29 +90,6 @@ master key     <span class="rdct">████████</span>
         color: rgba(221, 225, 228, 0.75);
         max-width: 42ch;
         line-height: 1.6;
-      }
-      .auth__schema {
-        margin: 0;
-        z-index: 1;
-      }
-      .auth__schema .eyebrow {
-        color: #b9a9df;
-        margin-bottom: var(--sp-2);
-      }
-      .auth__pre {
-        margin: 0;
-        font-size: 12.5px;
-        line-height: 1.7;
-        color: rgba(221, 225, 228, 0.82);
-        white-space: pre-wrap;
-        border-left: 2px solid var(--hectograph);
-        padding-left: var(--sp-4);
-      }
-      .rdct {
-        color: transparent;
-        background: var(--photostat);
-        border-radius: 2px;
-        opacity: 0.85;
       }
       .auth__foot {
         margin-top: auto;
@@ -145,9 +108,6 @@ master key     <span class="rdct">████████</span>
         }
         .auth__cover {
           gap: var(--sp-5);
-        }
-        .auth__schema {
-          display: none;
         }
       }
     `,
