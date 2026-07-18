@@ -1,0 +1,7 @@
+# Garante LF em scripts/arquivos que rodam dentro dos containers Linux,
+# mesmo se checados out no Windows (evita "sh: bad interpreter" por CRLF).
+*.sh            text eol=lf
+entrypoint.sh   text eol=lf
+*.sql           text eol=lf
+Dockerfile      text eol=lf
+*.yml           text eol=lf
