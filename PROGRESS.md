@@ -62,6 +62,38 @@ registrado como futuro e **não** é implementado aqui.
 ### Ajuste de UX (pós-Etapa 4, a pedido)
 - [x] Login e cadastro simplificados: menos texto, linguagem plana (sem prosa temática pesada).
 
+## Prompt 2 — gancho de ataque/defesa + polimento (Etapas 7–10)
+
+Ética/escopo: todos os PoCs em `/red-team` rodam **somente** contra a própria aplicação, em
+ambiente local de teste, como demonstração educacional. Nunca contra terceiros.
+
+### Etapa 7 — Ataque: dump do banco (invasão de servidor simulada)
+- [x] `/red-team/db_dump`: `dump.sh` + `dump.sql` que dumpam `usuarios` + `vault_items` (contra o Postgres do compose)
+- [x] Evidência **real** dos bytes que o banco guarda — `generate_evidence.mjs` (mesmos algoritmos
+  do app), já que o Docker não sobe nesta máquina para um `SELECT` ao vivo
+- [x] `/red-team/01-db-dump.md`: cenário, saída colada como evidência, conclusão (auth_hash Argon2id
+  one-way; protected_symmetric_key inútil sem a senha; itens são blobs AES-GCM)
+- [x] `/red-team/README.md` com ética/escopo explícitos
+- **Gate:** scripts prontos e rodando; build intacto. Commit: `etapa 7`.
+
+### Etapa 8 — Ataque: clipboard sniffer + mitigação
+- [ ] `/red-team/clipboard_sniffer`: PoC (Python stdlib) que lê o clipboard e captura a senha copiada
+- [ ] Mitigação no frontend: limpar o clipboard após N s (configurável) + avisar o usuário
+- [ ] Demo antes/depois com evidência real + nota honesta (auto-clear encolhe a janela; não para
+  um sniffer ativo em tempo real — isso é o cliente como elo fraco)
+- [ ] `/red-team/02-clipboard.md`
+- **Gate:** `ng build` compila. Commit: `etapa 8`.
+
+### Etapa 9 — Modelo de ameaças
+- [ ] `THREAT_MODEL.md` (STRIDE + tabela ativo × ameaça × mitigação), amarrando cada ameaça à arquitetura
+- **Gate:** documento completo. Commit: `etapa 9`.
+
+### Etapa 10 — Polimento de apresentação
+- [ ] README principal (visão geral, diagrama das 3 camadas + fronteira, como subir, roteiro de demo)
+- [ ] `SLIDES.md` (narrativa: problema → arquitetura zero-knowledge → prova → ataque → futuro)
+- [ ] Lista de "futuro" honesta e completa
+- **Gate:** build ok. Commit: `etapa 10`.
+
 ### Pendência de ambiente — verificação ao vivo via Docker
 Docker Desktop não inicia o engine nesta máquina ("Docker Desktop is unable to
 start"). O projeto **está** docker-deployável (Dockerfiles + docker-compose +
@@ -75,7 +107,6 @@ Registro honesto de tudo que uma versão completa exigiria e que **não** está 
 - Have I Been Pwned (checagem de vazamento de senhas)
 - Sharing assimétrico (compartilhamento entre usuários)
 - Recuperação de conta / rotação de master password
-- **Módulos de ataque (Prompt 2):** dump de banco formalizado, clipboard sniffer + mitigação, THREAT_MODEL.md, SLIDES.md
 - Rate-limiting / proteção a brute-force no login
 - MITM / certificate pinning
 - Timing attacks além da comparação constante do auth hash
