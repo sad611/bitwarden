@@ -85,7 +85,8 @@ ambiente local de teste, como demonstração educacional. Nunca contra terceiros
 - **Gate:** `ng build` compila (vault chunk ok). Commit: `etapa 8`.
 
 ### Etapa 9 — Modelo de ameaças
-- [ ] `THREAT_MODEL.md` (STRIDE + tabela ativo × ameaça × mitigação), amarrando cada ameaça à arquitetura
+- [x] `THREAT_MODEL.md`: tabela ativo × ameaça × mitigação (T1–T12) + passada STRIDE, amarrando
+  cada ameaça a uma decisão de arquitetura; cobre dump, servidor/insider, clipboard e cliente (elo fraco)
 - **Gate:** documento completo. Commit: `etapa 9`.
 
 ### Etapa 10 — Polimento de apresentação
