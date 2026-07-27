@@ -77,12 +77,12 @@ ambiente local de teste, como demonstração educacional. Nunca contra terceiros
 - **Gate:** scripts prontos e rodando; build intacto. Commit: `etapa 7`.
 
 ### Etapa 8 — Ataque: clipboard sniffer + mitigação
-- [ ] `/red-team/clipboard_sniffer`: PoC (Python stdlib) que lê o clipboard e captura a senha copiada
-- [ ] Mitigação no frontend: limpar o clipboard após N s (configurável) + avisar o usuário
-- [ ] Demo antes/depois com evidência real + nota honesta (auto-clear encolhe a janela; não para
-  um sniffer ativo em tempo real — isso é o cliente como elo fraco)
-- [ ] `/red-team/02-clipboard.md`
-- **Gate:** `ng build` compila. Commit: `etapa 8`.
+- [x] `/red-team/clipboard_sniffer/sniffer.py`: PoC (Python stdlib) que lê o clipboard e captura a senha
+- [x] Mitigação no frontend (`vault-item-card.ts`): limpa o clipboard após N s (`CLIPBOARD_CLEAR_SECONDS=15`) + avisa
+- [x] Demo antes/depois com evidência real (`simulate_copy.py` via API nativa do Windows) + nota
+  honesta (auto-clear encolhe a janela; não para um sniffer ativo em tempo real — cliente = elo fraco)
+- [x] `/red-team/02-clipboard.md`
+- **Gate:** `ng build` compila (vault chunk ok). Commit: `etapa 8`.
 
 ### Etapa 9 — Modelo de ameaças
 - [ ] `THREAT_MODEL.md` (STRIDE + tabela ativo × ameaça × mitigação), amarrando cada ameaça à arquitetura

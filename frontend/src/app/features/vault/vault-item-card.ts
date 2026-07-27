@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { fromBase64, toHex } from '../../core/encoding';
 import { RevealText } from '../../shared/reveal-text';
 import { VaultEntry, VaultService } from './vault.service';
@@ -9,6 +9,10 @@ const TIPO_LABEL: Record<string, string> = {
   cartao: 'cartão',
   outro: 'outro',
 };
+
+// Mitigação de clipboard: segundos até limpar automaticamente a senha copiada.
+// (Configurável — ver red-team/02-clipboard.md.)
+const CLIPBOARD_CLEAR_SECONDS = 15;
 
 @Component({
   selector: 'app-vault-item-card',
@@ -83,8 +87,10 @@ const TIPO_LABEL: Record<string, string> = {
       }
       @if (copied()) {
         <p class="card__copyhint text-muted">
-          Senha na área de transferência. (A limpeza automática entra na versão completa.)
+          Copiada. Será apagada da área de transferência em {{ clearSeconds }}s.
         </p>
+      } @else if (wiped()) {
+        <p class="card__copyhint text-muted">Área de transferência limpa.</p>
       }
     </article>
   `,
@@ -169,8 +175,18 @@ export class VaultItemCard {
   readonly entry = input.required<VaultEntry>();
 
   protected readonly copied = signal(false);
+  protected readonly wiped = signal(false);
   protected readonly error = signal<string | null>(null);
-  private copyTimer?: ReturnType<typeof setTimeout>;
+  protected readonly clearSeconds = CLIPBOARD_CLEAR_SECONDS;
+  private copyResetTimer?: ReturnType<typeof setTimeout>;
+  private clipboardClearTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.copyResetTimer);
+      clearTimeout(this.clipboardClearTimer);
+    });
+  }
 
   protected readonly tipoLabel = computed(
     () => TIPO_LABEL[this.entry().dto.tipo] ?? this.entry().dto.tipo,
@@ -206,11 +222,31 @@ export class VaultItemCard {
     if (!senha) return;
     try {
       await navigator.clipboard.writeText(senha);
-      this.copied.set(true);
-      clearTimeout(this.copyTimer);
-      this.copyTimer = setTimeout(() => this.copied.set(false), 2500);
     } catch {
       this.error.set('Seu navegador bloqueou o acesso à área de transferência.');
+      return;
     }
+    this.copied.set(true);
+    this.wiped.set(false);
+    clearTimeout(this.copyResetTimer);
+    clearTimeout(this.clipboardClearTimer);
+    this.copyResetTimer = setTimeout(() => this.copied.set(false), 2500);
+    // Mitigação: limpa o clipboard após N segundos, para a senha não ficar
+    // parada lá (defende contra leitura tardia / histórico de clipboard).
+    this.clipboardClearTimer = setTimeout(
+      () => this.clearClipboard(),
+      CLIPBOARD_CLEAR_SECONDS * 1000,
+    );
+  }
+
+  private async clearClipboard(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText('');
+    } catch {
+      /* sem permissão para limpar — ignora */
+    }
+    this.copied.set(false);
+    this.wiped.set(true);
+    setTimeout(() => this.wiped.set(false), 4000);
   }
 }
