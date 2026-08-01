@@ -5,6 +5,7 @@ from flask_cors import CORS
 from . import db
 from .blueprints.audit import bp as audit_bp
 from .blueprints.auth import bp as auth_bp
+from .blueprints.shares import bp as shares_bp
 from .blueprints.vault import bp as vault_bp
 from .config import Config
 
@@ -38,6 +39,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(vault_bp, url_prefix="/api")
     app.register_blueprint(audit_bp, url_prefix="/api/audit")
+    app.register_blueprint(shares_bp, url_prefix="/api")
 
     @app.get("/api/health")
     def health():

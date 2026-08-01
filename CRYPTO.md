@@ -113,7 +113,44 @@ constante** (`argon2.verify`).
 - Argon2id (servidor, sobre o auth_hash): `m=65536, t=3, p=4` (parâmetros da biblioteca).
 - Rótulo de versão `v1` nos `info` do HKDF permite girar o esquema de derivação depois.
 
-## 8. Limitações honestas (fora do escopo desta prévia)
+## 8. Compartilhamento assimétrico (Etapas 11–12)
+
+Para compartilhar um item entre contas **sem** o servidor ver o plaintext, cada usuário ganha, no
+cadastro, **dois pares de chaves** (Web Crypto):
+
+- **RSA-OAEP 2048** (`public_enc_key` / privada) — embrulhar/desembrulhar chaves de item.
+- **RSA-PSS 2048** (`public_sig_key` / privada) — assinar/verificar autenticidade do remetente.
+
+As **públicas** ficam no banco em claro (não são segredo). As **privadas** são exportadas (pkcs8),
+empacotadas e **cifradas com a symmetric key** (AES-GCM) → `protected_private_bundle` — ou seja,
+só abrem com a master password, igual ao resto do cofre. Na sessão, ficam em memória como
+`CryptoKey` não-extraíveis.
+
+### Fluxo de um share (Ana → Bob)
+1. Ana decifra o item localmente (tem o plaintext).
+2. Ana busca a `public_enc_key` do Bob no servidor.
+3. Ana gera uma **itemKey** aleatória (32 B); `encrypted_blob = AES-256-GCM(itemKey, item)`.
+4. `wrapped_key = RSA-OAEP(pub_enc_bob, itemKey)`.
+5. `signature = RSA-PSS(sig_priv_ana, {blob, iv, wrapped_key, from, to})` — liga conteúdo +
+   remetente + destinatário (impede troca/forja).
+6. Envia `{to, blob, iv, wrapped_key, signature}`. O servidor só **guarda e faz relay**.
+7. Bob verifica a assinatura com a `public_sig_key` da Ana, desembrulha a itemKey com a **própria
+   privada** e decifra o item. Pode **aceitar** (re-cifra com a própria symmetric key → vira item
+   do cofre) ou **recusar**.
+
+O servidor vê: chaves públicas, uma itemKey **embrulhada para o Bob** (que ele não abre — não tem
+a privada do Bob) e um blob AES-GCM. **Não decifra nem forja.**
+
+### Limites honestos (no `THREAT_MODEL.md`)
+- **Distribuição de chave pública = confiança no servidor.** Um servidor malicioso poderia
+  entregar a pubkey errada (substituição de chave). Mitigação: a UI mostra o **fingerprint**
+  (SHA-256 das públicas) para verificação fora de banda.
+- **Autenticidade do remetente:** resolvida pela assinatura RSA-PSS (o servidor não consegue forjar
+  um share "da Ana").
+- **Replay/revogação:** um share válido poderia ser reenviado; revogar não desfaz o que o
+  destinatário já decifrou. Registrados como futuro.
+
+## 9. Limitações honestas (fora do escopo desta prévia)
 Registradas em `PROGRESS.md` como futuro: sem rate-limit/anti-brute-force no login, sem
 auto-lock por inatividade robusto, sem hardening de XSS/CSP (um XSS no cliente veria a symmetric
 key em memória — o cliente é o elo forte **e** o elo a proteger num produto real), sem rotação de

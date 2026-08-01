@@ -27,7 +27,13 @@ export class AuthService {
       }
       try {
         const res = await this.api.register(bundle.payload);
-        this.session.set(res.token, email, bundle.symmetricKey);
+        this.session.set(
+          res.token,
+          email,
+          bundle.symmetricKey,
+          bundle.encPrivateKey,
+          bundle.sigPrivateKey,
+        );
       } catch (e) {
         throw this.mapHttpError(e, {
           409: 'Já existe uma conta com este e-mail. Tente entrar.',
@@ -64,14 +70,19 @@ export class AuthService {
         });
       }
 
-      // 3) destrava a symmetric key LOCALMENTE
+      // 3) destrava a symmetric key e as chaves privadas LOCALMENTE
       try {
         const key = await this.crypto.unlockSession(
           masterKey,
           res.protected_symmetric_key,
           res.symmetric_key_iv,
         );
-        this.session.set(res.token, email, key);
+        const { encPrivateKey, sigPrivateKey } = await this.crypto.decryptPrivateKeys(
+          key,
+          res.protected_private_bundle,
+          res.private_bundle_iv,
+        );
+        this.session.set(res.token, email, key, encPrivateKey, sigPrivateKey);
       } catch {
         throw new AuthError('Não foi possível destravar o cofre.');
       }

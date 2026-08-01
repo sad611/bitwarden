@@ -1,6 +1,7 @@
 import {
   CryptoService,
   KdfParams,
+  RegistrationBundle,
   RegistrationPayload,
 } from './crypto.service';
 import { fromBase64, toBase64 } from './encoding';
@@ -149,6 +150,10 @@ describe('CryptoService', () => {
           'kdf_salt',
           'protected_symmetric_key',
           'symmetric_key_iv',
+          'public_enc_key',
+          'public_sig_key',
+          'protected_private_bundle',
+          'private_bundle_iv',
         ].sort(),
       );
     });
@@ -173,6 +178,105 @@ describe('CryptoService', () => {
           authKeyBytes,
         ),
       ).toBeRejected();
+    });
+  });
+
+  describe('compartilhamento assimétrico', () => {
+    let alice: RegistrationBundle;
+    let bob: RegistrationBundle;
+    const ALICE = 'alice@x.com';
+    const BOB = 'bob@x.com';
+    const ALICE_PW = 'senha-da-alice-forte-1';
+
+    beforeAll(async () => {
+      const c = new CryptoService();
+      alice = await c.buildRegistration(ALICE, ALICE_PW, TEST_PARAMS);
+      bob = await c.buildRegistration(BOB, 'senha-do-bob-forte-2', TEST_PARAMS);
+    });
+
+    it('Alice compartilha; Bob abre e a assinatura confere', async () => {
+      const item = { titulo: 'Netflix', senha: 'n3tFl!x-share' };
+      const cg = await crypto.createShare(
+        item,
+        bob.payload.public_enc_key,
+        alice.sigPrivateKey,
+        ALICE,
+        BOB,
+      );
+      const opened = await crypto.openShare<typeof item>(
+        { ...cg, from_email: ALICE, to_email: BOB },
+        alice.payload.public_sig_key,
+        bob.encPrivateKey,
+      );
+      expect(opened.verified).toBeTrue();
+      expect(opened.plain).toEqual(item);
+    });
+
+    it('só o destinatário certo (chave privada) consegue abrir', async () => {
+      const cg = await crypto.createShare(
+        { senha: 'x' },
+        bob.payload.public_enc_key,
+        alice.sigPrivateKey,
+        ALICE,
+        BOB,
+      );
+      // Alice (remetente, destinatário errado) tenta abrir com a própria privada → falha
+      await expectAsync(
+        crypto.openShare(
+          { ...cg, from_email: ALICE, to_email: BOB },
+          alice.payload.public_sig_key,
+          alice.encPrivateKey,
+        ),
+      ).toBeRejected();
+    });
+
+    it('assinatura de remetente errado NÃO verifica (anti-forja)', async () => {
+      const cg = await crypto.createShare(
+        { senha: 'y' },
+        bob.payload.public_enc_key,
+        alice.sigPrivateKey,
+        ALICE,
+        BOB,
+      );
+      // verifica com a chave de assinatura pública ERRADA (do próprio Bob)
+      const opened = await crypto.openShare(
+        { ...cg, from_email: ALICE, to_email: BOB },
+        bob.payload.public_sig_key,
+        bob.encPrivateKey,
+      );
+      expect(opened.verified).toBeFalse();
+    });
+
+    it('login recupera as chaves privadas que casam com as públicas', async () => {
+      const { masterKey } = await crypto.deriveForLogin(
+        ALICE_PW,
+        alice.payload.kdf_salt,
+        alice.payload.kdf_params,
+      );
+      const symKey = await crypto.unlockSession(
+        masterKey,
+        alice.payload.protected_symmetric_key,
+        alice.payload.symmetric_key_iv,
+      );
+      const { sigPrivateKey } = await crypto.decryptPrivateKeys(
+        symKey,
+        alice.payload.protected_private_bundle,
+        alice.payload.private_bundle_iv,
+      );
+      // assina com a privada recuperada no login e verifica com a pública da Alice
+      const cg = await crypto.createShare(
+        { senha: 'z' },
+        bob.payload.public_enc_key,
+        sigPrivateKey,
+        ALICE,
+        BOB,
+      );
+      const opened = await crypto.openShare(
+        { ...cg, from_email: ALICE, to_email: BOB },
+        alice.payload.public_sig_key,
+        bob.encPrivateKey,
+      );
+      expect(opened.verified).toBeTrue();
     });
   });
 });

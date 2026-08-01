@@ -19,6 +19,34 @@ export interface VaultItemPlain {
   nota?: string;
 }
 
+/** Chaves públicas de um destinatário (para compartilhar com ele). */
+export interface RecipientPublicKeys {
+  email: string;
+  public_enc_key: string;
+  public_sig_key: string;
+}
+
+/** Um share recebido (o servidor só faz relay destes campos). */
+export interface IncomingShare {
+  id: number;
+  from_email: string;
+  from_public_sig_key: string;
+  encrypted_blob: string;
+  iv: string;
+  wrapped_key: string;
+  signature: string;
+  status: string;
+  created_at: string;
+}
+
+/** Um share que eu enviei (metadados; conteúdo é opaco para o servidor). */
+export interface OutgoingShare {
+  id: number;
+  to_email: string;
+  status: string;
+  created_at: string;
+}
+
 /** Resposta do endpoint de auditoria (Etapa 6): a visão crua do servidor. */
 export interface ServerView {
   note: string;

@@ -96,6 +96,30 @@ ambiente local de teste, como demonstração educacional. Nunca contra terceiros
 - [x] Lista de "futuro" honesta e completa (revisada abaixo)
 - **Gate:** `ng build` compila. Commit: `etapa 10`.
 
+## Extensão — compartilhamento assimétrico (Etapas 11–12)
+
+Sai da lista de "futuro" e vira feature. Zero-knowledge preservado via criptografia de chave
+pública: cada usuário tem um par RSA-OAEP (embrulhar) + RSA-PSS (assinar); o servidor só faz
+relay de blobs cifrados/assinados.
+
+### Etapa 11 — Fundação: cripto + schema + backend
+- [x] `CryptoService`: gera par de chaves no cadastro; `createShare` (cifra item + embrulha a
+  itemKey com a pubkey do destinatário + assina), `openShare` (verifica assinatura + desembrulha +
+  decifra), `decryptPrivateKeys`, `fingerprint`
+- [x] Chaves privadas cifradas com a symmetric key (bundle); só em memória na sessão (não-extraíveis)
+- [x] Schema: colunas de chave pública/privada em `usuarios` + tabela `shared_items`
+- [x] Backend: register/login guardam+devolvem o material; `GET /users/<email>/public-keys`,
+  `POST /shares`, `GET /shares/incoming|outgoing`, `POST /shares/<id>/accept|reject`
+- [x] Testes: 4 novos specs de cripto (share ida-e-volta, destinatário errado, anti-forja, login
+  recupera chaves) — **17 frontend** + **14 backend** verdes
+- **Gate:** `ng build` + `ng test` + `pytest` verdes. Commit: `etapa 11`.
+
+### Etapa 12 — UI de compartilhamento
+- [ ] Ação "Compartilhar" no item: digitar e-mail → buscar pubkeys + **fingerprint** → confirmar → cifrar+assinar+enviar
+- [ ] Tela "Compartilhados comigo": verificar assinatura, mostrar remetente + fingerprint, revelar item, **aceitar** (entra no cofre) / **recusar**
+- [ ] Nav do trilho + rota
+- **Gate:** `ng build` + render conferido. Commit: `etapa 12`.
+
 ### Pendência de ambiente — verificação ao vivo via Docker
 Docker Desktop não inicia o engine nesta máquina ("Docker Desktop is unable to
 start"). O projeto **está** docker-deployável (Dockerfiles + docker-compose +
@@ -107,7 +131,6 @@ por `ng build`, `ng test` (Chrome) e `pytest` (backend sem banco).
 Registro honesto de tudo que uma versão completa exigiria e que **não** está nesta prévia:
 - 2FA / TOTP
 - Have I Been Pwned (checagem de vazamento de senhas)
-- Sharing assimétrico (compartilhamento entre usuários)
 - Recuperação de conta / rotação de master password
 - Rate-limiting / proteção a brute-force no login
 - MITM / certificate pinning

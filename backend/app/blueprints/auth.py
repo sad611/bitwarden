@@ -36,6 +36,10 @@ REGISTER_FIELDS = (
     "auth_hash",
     "protected_symmetric_key",
     "symmetric_key_iv",
+    "public_enc_key",
+    "public_sig_key",
+    "protected_private_bundle",
+    "private_bundle_iv",
 )
 
 
@@ -65,6 +69,12 @@ def register():
             data.get("protected_symmetric_key"), "protected_symmetric_key"
         )
         psk_iv = b64decode_strict(data.get("symmetric_key_iv"), "symmetric_key_iv")
+        pub_enc = b64decode_strict(data.get("public_enc_key"), "public_enc_key")
+        pub_sig = b64decode_strict(data.get("public_sig_key"), "public_sig_key")
+        ppb = b64decode_strict(
+            data.get("protected_private_bundle"), "protected_private_bundle"
+        )
+        ppb_iv = b64decode_strict(data.get("private_bundle_iv"), "private_bundle_iv")
     except Base64Error as e:
         return _bad(str(e))
 
@@ -78,11 +88,16 @@ def register():
                 """
                 INSERT INTO usuarios
                     (email, kdf_salt, kdf_params, auth_hash,
-                     protected_symmetric_key, symmetric_key_iv)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                     protected_symmetric_key, symmetric_key_iv,
+                     public_enc_key, public_sig_key,
+                     protected_private_bundle, private_bundle_iv)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING id, created_at
                 """,
-                (email, salt, Json(kdf_params), stored, psk, psk_iv),
+                (
+                    email, salt, Json(kdf_params), stored, psk, psk_iv,
+                    pub_enc, pub_sig, ppb, ppb_iv,
+                ),
             )
             row = cur.fetchone()
         conn.commit()
@@ -143,7 +158,7 @@ def login():
         cur.execute(
             """
             SELECT id, auth_hash, protected_symmetric_key, symmetric_key_iv,
-                   kdf_salt, kdf_params
+                   kdf_salt, kdf_params, protected_private_bundle, private_bundle_iv
             FROM usuarios WHERE email = %s
             """,
             (email,),
@@ -162,7 +177,7 @@ def login():
         dummy_verify(auth_hash_client)  # normaliza timing
         return generic_401
 
-    user_id, stored, psk, psk_iv, salt, kdf_params = row
+    user_id, stored, psk, psk_iv, salt, kdf_params, ppb, ppb_iv = row
 
     if not verify_auth_hash(stored, auth_hash_client):
         return generic_401
@@ -182,6 +197,8 @@ def login():
         token=token,
         protected_symmetric_key=b64encode_str(psk),
         symmetric_key_iv=b64encode_str(psk_iv),
+        protected_private_bundle=b64encode_str(ppb),
+        private_bundle_iv=b64encode_str(ppb_iv),
         kdf_salt=b64encode_str(salt),
         kdf_params=kdf_params,
     )

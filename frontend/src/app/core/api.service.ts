@@ -1,8 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { KdfParams, RegistrationPayload } from './crypto.service';
-import { ServerView, VaultItemDto } from './models';
+import { KdfParams, RegistrationPayload, ShareCryptogram } from './crypto.service';
+import {
+  IncomingShare,
+  OutgoingShare,
+  RecipientPublicKeys,
+  ServerView,
+  VaultItemDto,
+} from './models';
 
 interface RegisterResponse {
   token: string;
@@ -16,6 +22,8 @@ interface LoginResponse {
   token: string;
   protected_symmetric_key: string;
   symmetric_key_iv: string;
+  protected_private_bundle: string;
+  private_bundle_iv: string;
   kdf_salt: string;
   kdf_params: KdfParams;
 }
@@ -65,5 +73,44 @@ export class ApiService {
 
   serverView(): Promise<ServerView> {
     return firstValueFrom(this.http.get<ServerView>(`${this.base}/audit/server-view`));
+  }
+
+  // --------------------------------------------------- Compartilhamento
+  getPublicKeys(email: string): Promise<RecipientPublicKeys> {
+    return firstValueFrom(
+      this.http.get<RecipientPublicKeys>(
+        `${this.base}/users/${encodeURIComponent(email)}/public-keys`,
+      ),
+    );
+  }
+
+  createShare(
+    toEmail: string,
+    cryptogram: ShareCryptogram,
+  ): Promise<{ id: number }> {
+    return firstValueFrom(
+      this.http.post<{ id: number }>(`${this.base}/shares`, {
+        to_email: toEmail,
+        ...cryptogram,
+      }),
+    );
+  }
+
+  incomingShares(): Promise<{ shares: IncomingShare[] }> {
+    return firstValueFrom(
+      this.http.get<{ shares: IncomingShare[] }>(`${this.base}/shares/incoming`),
+    );
+  }
+
+  outgoingShares(): Promise<{ shares: OutgoingShare[] }> {
+    return firstValueFrom(
+      this.http.get<{ shares: OutgoingShare[] }>(`${this.base}/shares/outgoing`),
+    );
+  }
+
+  setShareStatus(id: number, action: 'accept' | 'reject'): Promise<void> {
+    return firstValueFrom(
+      this.http.post<void>(`${this.base}/shares/${id}/${action}`, {}),
+    );
   }
 }

@@ -35,6 +35,10 @@ def test_health(client):
         ("post", "/api/vault"),
         ("get", "/api/audit/server-view"),
         ("get", "/api/auth/me"),
+        ("get", "/api/shares/incoming"),
+        ("get", "/api/shares/outgoing"),
+        ("post", "/api/shares"),
+        ("get", "/api/users/alguem@example.com/public-keys"),
     ],
 )
 def test_protected_endpoints_require_jwt(client, method, path):
