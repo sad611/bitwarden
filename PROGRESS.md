@@ -90,10 +90,11 @@ ambiente local de teste, como demonstração educacional. Nunca contra terceiros
 - **Gate:** documento completo. Commit: `etapa 9`.
 
 ### Etapa 10 — Polimento de apresentação
-- [ ] README principal (visão geral, diagrama das 3 camadas + fronteira, como subir, roteiro de demo)
-- [ ] `SLIDES.md` (narrativa: problema → arquitetura zero-knowledge → prova → ataque → futuro)
-- [ ] Lista de "futuro" honesta e completa
-- **Gate:** build ok. Commit: `etapa 10`.
+- [x] README principal atualizado: visão geral, diagrama das 3 camadas + fronteira, como subir,
+  roteiro de demo (login → item → dump → sniffer antes/depois) e índice de documentos
+- [x] `SLIDES.md` (narrativa: problema → arquitetura zero-knowledge → prova → ataque → futuro)
+- [x] Lista de "futuro" honesta e completa (revisada abaixo)
+- **Gate:** `ng build` compila. Commit: `etapa 10`.
 
 ### Pendência de ambiente — verificação ao vivo via Docker
 Docker Desktop não inicia o engine nesta máquina ("Docker Desktop is unable to

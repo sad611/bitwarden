@@ -4,9 +4,15 @@ Fatia vertical mínima que **prova a fronteira criptográfica** de um gerenciado
 estilo Bitwarden: toda a cripto sensível acontece no **cliente** (browser), e o servidor/banco
 **nunca** veem plaintext nem a master key. Projeto acadêmico de Segurança Computacional.
 
-> Escopo desta prévia = **Prompt 1 (Etapas 0–6)**. Os módulos de ataque (dump formalizado,
-> clipboard sniffer) e o polimento de banca do Prompt 2 estão registrados como **futuro** em
-> [PROGRESS.md](PROGRESS.md) e não fazem parte desta entrega.
+> Esta entrega cobre o **núcleo cripto** (Etapas 0–6) **e** o gancho de ataque/defesa +
+> polimento (Etapas 7–10): dois PoCs em [/red-team](red-team/) (dump do banco e clipboard
+> sniffer) e o [THREAT_MODEL.md](THREAT_MODEL.md). O que fica para uma versão completa está
+> honestamente listado em [PROGRESS.md](PROGRESS.md).
+
+**Documentos:** [CRYPTO.md](CRYPTO.md) (chaves) · [DESIGN.md](DESIGN.md) (identidade visual) ·
+[THREAT_MODEL.md](THREAT_MODEL.md) (ameaças) · [SLIDES.md](SLIDES.md) (narrativa) ·
+[ROTEIRO_APRESENTACAO.md](ROTEIRO_APRESENTACAO.md) (roteiro da defesa) ·
+[/red-team](red-team/) (PoCs de ataque).
 
 ## As três camadas e a fronteira zero-knowledge
 
@@ -119,7 +125,20 @@ npm test                 # testes unitários (inclui ida-e-volta da cripto)
    ```
    `encrypted_blob` sai como `bytea` ilegível; `auth_hash` é um Argon2id one-way;
    `protected_symmetric_key` é inútil sem a master password. É exatamente a coluna
-   da esquerda de `/prova`, agora direto do banco.
+   da esquerda de `/prova`, agora direto do banco. (Formalizado em
+   [red-team/01-db-dump.md](red-team/01-db-dump.md).)
+6. **Gancho de ataque ao cliente — clipboard sniffer** (o contraponto honesto). Mostre que o
+   zero-knowledge protege o servidor, mas o **cliente** é o elo a endurecer:
+   ```bash
+   # terminal 1 — o "atacante" observando a área de transferência
+   python red-team/clipboard_sniffer/sniffer.py --duration 20
+   # terminal 2 — copie uma senha no /cofre (ou simule):
+   python red-team/clipboard_sniffer/simulate_copy.py --label SEM --clear 0    # sem mitigação: fica lá
+   python red-team/clipboard_sniffer/simulate_copy.py --label COM --clear 4    # com mitigação: some
+   ```
+   No app, o botão **Copiar senha** avisa e **limpa** o clipboard após 15 s. Detalhe e evidência
+   em [red-team/02-clipboard.md](red-team/02-clipboard.md); análise completa em
+   [THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## Estrutura
 
@@ -127,8 +146,12 @@ npm test                 # testes unitários (inclui ida-e-volta da cripto)
 /backend      Flask (app factory, blueprints auth/vault/audit, testes)
 /frontend     Angular 20 (CryptoService, telas, design system)
 /db           schema.sql (aplicado no primeiro boot do Postgres)
+/red-team     PoCs de ataque (dump do banco, clipboard sniffer) + evidências
 docker-compose.yml
-PROGRESS.md   plano vivo + escopo futuro
-CRYPTO.md     decisões criptográficas
-DESIGN.md     sistema de design / tokens
+PROGRESS.md              plano vivo + escopo futuro
+CRYPTO.md                decisões criptográficas
+DESIGN.md                sistema de design / tokens
+THREAT_MODEL.md          ativo × ameaça × mitigação + STRIDE
+SLIDES.md                narrativa da apresentação
+ROTEIRO_APRESENTACAO.md  roteiro detalhado da defesa
 ```
