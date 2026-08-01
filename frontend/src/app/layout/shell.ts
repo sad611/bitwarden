@@ -24,6 +24,9 @@ import { SessionService } from '../core/session.service';
             <a routerLink="/cofre" routerLinkActive="is-active" class="rail__link">
               Cofre
             </a>
+            <a routerLink="/compartilhados" routerLinkActive="is-active" class="rail__link">
+              Compartilhados
+            </a>
             <a routerLink="/prova" routerLinkActive="is-active" class="rail__link">
               A prova
             </a>

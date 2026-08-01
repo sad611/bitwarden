@@ -115,10 +115,12 @@ relay de blobs cifrados/assinados.
 - **Gate:** `ng build` + `ng test` + `pytest` verdes. Commit: `etapa 11`.
 
 ### Etapa 12 — UI de compartilhamento
-- [ ] Ação "Compartilhar" no item: digitar e-mail → buscar pubkeys + **fingerprint** → confirmar → cifrar+assinar+enviar
-- [ ] Tela "Compartilhados comigo": verificar assinatura, mostrar remetente + fingerprint, revelar item, **aceitar** (entra no cofre) / **recusar**
-- [ ] Nav do trilho + rota
-- **Gate:** `ng build` + render conferido. Commit: `etapa 12`.
+- [x] `ShareService` + `ShareDialog`: ação "Compartilhar" no item revelado → digitar e-mail →
+  buscar pubkeys + **fingerprint** (conferência fora de banda) → confirmar → cifrar+assinar+enviar
+- [x] Tela `/compartilhados`: verifica a assinatura, mostra remetente + fingerprint, badge de
+  verificado/forjado, **aceitar** (re-cifra no próprio cofre) / **recusar**
+- [x] Nav do trilho ("Compartilhados") + rota
+- **Gate:** `ng build` compila; app inicializa (smoke headless); 14 backend + 17 cripto verdes. Commit: `etapa 12`.
 
 ### Pendência de ambiente — verificação ao vivo via Docker
 Docker Desktop não inicia o engine nesta máquina ("Docker Desktop is unable to

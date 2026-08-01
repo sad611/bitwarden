@@ -26,6 +26,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/vault/vault').then((m) => m.Vault),
       },
       {
+        path: 'compartilhados',
+        loadComponent: () =>
+          import('./features/share/shared-with-me').then((m) => m.SharedWithMe),
+      },
+      {
         path: 'prova',
         loadComponent: () => import('./features/proof/proof').then((m) => m.Proof),
       },

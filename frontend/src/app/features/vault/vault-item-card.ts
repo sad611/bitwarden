@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { fromBase64, toHex } from '../../core/encoding';
 import { RevealText } from '../../shared/reveal-text';
+import { ShareDialog } from '../share/share-dialog';
 import { VaultEntry, VaultService } from './vault.service';
 
 const TIPO_LABEL: Record<string, string> = {
@@ -17,7 +18,7 @@ const CLIPBOARD_CLEAR_SECONDS = 15;
 @Component({
   selector: 'app-vault-item-card',
   standalone: true,
-  imports: [RevealText],
+  imports: [RevealText, ShareDialog],
   template: `
     @let e = entry();
     <article class="card" [class.is-open]="e.revealed()">
@@ -67,6 +68,9 @@ const CLIPBOARD_CLEAR_SECONDS = 15;
           <button class="btn btn-ghost" type="button" (click)="copy()" [disabled]="copied()">
             {{ copied() ? 'Copiado ✓' : 'Copiar senha' }}
           </button>
+          <button class="btn btn-ghost" type="button" (click)="sharing.set(true)">
+            Compartilhar
+          </button>
           <button class="btn btn-ghost" type="button" (click)="vault.relock(e)">
             Redigir
           </button>
@@ -93,6 +97,10 @@ const CLIPBOARD_CLEAR_SECONDS = 15;
         <p class="card__copyhint text-muted">Área de transferência limpa.</p>
       }
     </article>
+
+    @if (sharing() && e.plain(); as p) {
+      <app-share-dialog [plain]="p" [itemTitle]="p.titulo" (close)="sharing.set(false)" />
+    }
   `,
   styles: [
     `
@@ -176,6 +184,7 @@ export class VaultItemCard {
 
   protected readonly copied = signal(false);
   protected readonly wiped = signal(false);
+  protected readonly sharing = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly clearSeconds = CLIPBOARD_CLEAR_SECONDS;
   private copyResetTimer?: ReturnType<typeof setTimeout>;

@@ -31,6 +31,7 @@ export interface IncomingShare {
   id: number;
   from_email: string;
   from_public_sig_key: string;
+  from_public_enc_key: string;
   encrypted_blob: string;
   iv: string;
   wrapped_key: string;

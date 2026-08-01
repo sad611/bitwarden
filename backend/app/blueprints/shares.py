@@ -80,8 +80,8 @@ def incoming():
     with conn.cursor() as cur:
         cur.execute(
             """
-            SELECT s.id, u.email, u.public_sig_key, s.encrypted_blob, s.iv,
-                   s.wrapped_key, s.signature, s.status, s.created_at
+            SELECT s.id, u.email, u.public_sig_key, u.public_enc_key, s.encrypted_blob,
+                   s.iv, s.wrapped_key, s.signature, s.status, s.created_at
             FROM shared_items s
             JOIN usuarios u ON u.id = s.from_user_id
             WHERE s.to_user_id = %s AND s.status = 'pending'
@@ -95,12 +95,13 @@ def incoming():
             "id": r[0],
             "from_email": r[1],
             "from_public_sig_key": b64encode_str(r[2]),
-            "encrypted_blob": b64encode_str(r[3]),
-            "iv": b64encode_str(r[4]),
-            "wrapped_key": b64encode_str(r[5]),
-            "signature": b64encode_str(r[6]),
-            "status": r[7],
-            "created_at": r[8].isoformat(),
+            "from_public_enc_key": b64encode_str(r[3]),
+            "encrypted_blob": b64encode_str(r[4]),
+            "iv": b64encode_str(r[5]),
+            "wrapped_key": b64encode_str(r[6]),
+            "signature": b64encode_str(r[7]),
+            "status": r[8],
+            "created_at": r[9].isoformat(),
         }
         for r in rows
     ]
