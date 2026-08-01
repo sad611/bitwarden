@@ -13,6 +13,8 @@ Com o `docker compose up` no ar:
 
 ```bash
 sh red-team/db_dump/dump.sh
+# ou, no PowerShell do Windows:
+.\red-team\db_dump\dump.ps1
 # ou, com qualquer cliente SQL apontando para o banco:
 psql postgresql://cofre:cofre@localhost:5432/cofre -f red-team/db_dump/dump.sql
 ```

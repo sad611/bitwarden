@@ -16,7 +16,7 @@ O objetivo não é "quebrar" o cofre — é **demonstrar** duas coisas:
 | Arquivo / pasta | O que é |
 |---|---|
 | [`01-db-dump.md`](01-db-dump.md) | Cenário "atacante lê o PostgreSQL": conclusão + evidência real |
-| [`db_dump/dump.sh`](db_dump/dump.sh) · [`dump.sql`](db_dump/dump.sql) | Ferramenta de dump (contra o banco local) |
+| [`db_dump/dump.sh`](db_dump/dump.sh) · [`db_dump/dump.ps1`](db_dump/dump.ps1) · [`dump.sql`](db_dump/dump.sql) | Ferramenta de dump (contra o banco local) |
 | [`db_dump/generate_evidence.mjs`](db_dump/generate_evidence.mjs) | Gera os bytes reais do banco sem Docker (mesmos algoritmos do app) |
 | [`02-clipboard.md`](02-clipboard.md) | Cenário "sniffer de clipboard": ataque, mitigação, evidência |
 | [`clipboard_sniffer/`](clipboard_sniffer/) | PoC do sniffer + simulador para a demo antes/depois |
@@ -26,6 +26,10 @@ O objetivo não é "quebrar" o cofre — é **demonstrar** duas coisas:
 **Dump do banco** (Etapa 7) — precisa do `docker compose up` no ar:
 ```bash
 sh red-team/db_dump/dump.sh
+```
+No PowerShell do Windows, use:
+```powershell
+.\red-team\db_dump\dump.ps1
 ```
 Sem Docker, gere a evidência equivalente pelos algoritmos reais do app:
 ```bash
